@@ -1,4 +1,4 @@
-"""LlamaIndex tools for Nativ -- AI-powered localization.
+"""LlamaIndex tools for Nativ: AI localization and translation in your brand voice.
 
 Quickstart::
 
@@ -10,7 +10,7 @@ Quickstart::
 
 from llamaindex_nativ.tools import NativToolSpec
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 __all__ = [
     "__version__",
