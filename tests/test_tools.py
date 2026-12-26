@@ -401,7 +401,9 @@ class TestInAnAgent:
         with patch("nativ.Nativ.translate", side_effect=error):
             with pytest.raises(InsufficientCreditsError) as caught:
                 tools["translate"].call(text="Hello", target_language="French")
-        assert str(caught.value).startswith("Insufficient credits. This Nativ workspace has run out of credits.")
+        assert str(caught.value).startswith(
+            "Insufficient credits. This Nativ workspace has run out of credits."
+        )
         assert caught.value.status_code == 402
 
     def test_batches_are_one_request(self, tools):
