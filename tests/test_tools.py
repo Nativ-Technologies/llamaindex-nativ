@@ -8,6 +8,8 @@ from __future__ import annotations
 
 from unittest.mock import MagicMock, patch
 
+import pytest
+
 from llamaindex_nativ import NativToolSpec
 
 FAKE_KEY = "nativ_test_00000000000000000000000000000000"
@@ -367,3 +369,46 @@ class TestGetTMStats:
         assert "100 total entries" in result
         assert "Enabled: 90" in result
         assert "Disabled: 10" in result
+
+
+# ---------------------------------------------------------------------------
+# What an agent sees
+# ---------------------------------------------------------------------------
+
+
+class TestInAnAgent:
+    @pytest.fixture
+    def tools(self):
+        spec = NativToolSpec(api_key=FAKE_KEY)
+        return {tool.metadata.name: tool for tool in spec.to_tool_list()}
+
+    def test_every_tool_and_argument_is_described(self, tools):
+        for name, tool in tools.items():
+            # Raises when a description is longer than models allow.
+            function = tool.metadata.to_openai_tool()["function"]
+            assert function["name"] == name
+            assert len(function["description"]) > 60
+            assert "Annotated" not in function["description"]
+            for argument, schema in function["parameters"]["properties"].items():
+                assert schema.get("description"), f"{name}.{argument}"
+        required = tools["translate"].metadata.get_parameters_dict()["required"]
+        assert required == ["text", "target_language"]
+
+    def test_a_failed_call_says_what_to_do_next(self, tools):
+        from nativ import InsufficientCreditsError
+
+        error = InsufficientCreditsError("Insufficient credits", status_code=402)
+        with patch("nativ.Nativ.translate", side_effect=error):
+            with pytest.raises(InsufficientCreditsError) as caught:
+                tools["translate"].call(text="Hello", target_language="French")
+        assert str(caught.value).startswith("Insufficient credits. This Nativ workspace has run out of credits.")
+        assert caught.value.status_code == 402
+
+    def test_batches_are_one_request(self, tools):
+        call = patch("nativ.Nativ.translate_batch", return_value=[_translation()])
+        with call as batch:
+            answer = tools["translate_batch"].call(
+                texts=["Hello"], target_language="French"
+            )
+        assert batch.call_args.kwargs["shared_context"] is True
+        assert "1. Bonjour le monde" in str(answer)
