@@ -66,7 +66,7 @@ print(nativ.search_translation_memory("Welcome"))
 | `get_brand_voice` | Read your brand voice | No |
 | `get_translation_memory_stats` | Count translation memory entries | No |
 
-Translating uses Nativ credits. `translate_batch` sends up to 500 texts in one paid request. That costs 10 credits a word, at least 100 and at most 1,000 for up to 5,000 words.
+Translating uses Nativ credits. `translate_batch` sends up to 500 texts in one paid request. Together they cost as much as one text: 10 credits a word for the first 100 words, then 1 a word, and at least 100.
 
 `NativToolSpec` takes `api_key` and `base_url` if you don't want to use environment variables. When a call fails, the message says what went wrong and what to do next, for example that the workspace is out of credits.
 
